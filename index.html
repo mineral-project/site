@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mineral OS · A Linux desktop in motion</title>
+  <meta name="description" content="Meet Mineral, a Linux desktop with fluid window management, a clear workspace and built-in animated wallpapers you can make your own.">
+  <link rel="icon" href="assets/mineral.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+  <script defer src="wallpapers.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="mark" viewBox="6 10 28 19"><path d="M8 27V15a3 3 0 0 1 5.4-1.8l6.6 9 6.6-9A3 3 0 0 1 32 15v12M20 22v5" stroke-width="3.6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 5q0-1 1-.4L20 12 8 19.4q-1 .6-1-.4Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.6"/></symbol>
+    <symbol id="replay" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.4 8.4 0 1 1 1.1 5.2"/></symbol>
+    <symbol id="photo" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.65"/><path d="m4 19 4-4 2.5 2.5 6-6 5 5"/></symbol>
+  </svg>
+  <main>
+    <section class="hero" id="home" data-scene="morning" aria-labelledby="headline">
+      <div class="sky" aria-hidden="true">
+        <picture class="morning">
+          <source media="(max-aspect-ratio: 11/10)" srcset="assets/morning-tall.webp">
+          <img fetchpriority="high" src="assets/morning.webp" alt="">
+        </picture>
+        <picture class="evening">
+          <source media="(max-aspect-ratio: 11/10)" srcset="assets/evening-tall.webp">
+          <img fetchpriority="low" src="assets/evening.webp" alt="">
+        </picture>
+        <picture class="night">
+          <source media="(max-aspect-ratio: 11/10)" srcset="assets/night-tall.webp">
+          <img fetchpriority="low" src="assets/night.webp" alt="">
+        </picture>
+        <canvas hidden></canvas>
+      </div>
+      <header>
+        <a class="brand" href="#home" aria-label="Mineral OS home"><svg aria-hidden="true"><use href="#mark"/></svg>Mineral OS</a>
+        <button class="menu-toggle" aria-controls="menu" aria-expanded="false" aria-label="Menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M3 15h18"/></svg>
+        </button>
+        <nav id="menu" aria-label="Main navigation">
+          <a href="#desktop">Desktop</a>
+          <a href="#wallpapers">Wallpapers</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="times" role="group" aria-label="Wallpaper time of day" hidden>
+          <button aria-label="Auto: follow local time" title="Follow local time" aria-pressed="true" data-time="auto">Auto</button>
+          <button aria-label="Morning" title="Morning" aria-pressed="false" data-time="morning">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.25"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8m0-14.8-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg>
+          </button>
+          <button aria-label="Evening" title="Evening" aria-pressed="false" data-time="evening">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M6 20.5h12M6.5 17a5.5 5.5 0 0 1 11 0M12 4v3M4.5 7l2 2M2 12.5l1.75.65M19.5 7l-2 2m4.5 3.5-1.75.65"/></svg>
+          </button>
+          <button aria-label="Night" title="Night" aria-pressed="false" data-time="night">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.6A9 9 0 0 1 9.4 3.4a8.9 8.9 0 1 0 11.2 11.2Z"/></svg>
+          </button>
+        </div>
+        <div class="sky-status" role="status" hidden></div>
+      </header>
+      <div class="intro">
+        <h1 id="headline">Beautiful at rest.<br> <em>Effortless in motion.</em></h1>
+        <p>Mineral uses your computer’s graphics power to keep the whole Linux desktop moving smoothly, from menus to workspaces.</p>
+        <a class="primary" href="#desktop">See it in motion <svg class="down" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="shelf">
+        <a class="scene-name" href="#collection">
+          <svg aria-hidden="true"><use href="#photo"/></svg>
+          <span>Inland Sea<span class="scene-detail">Animated wallpaper</span></span>
+          <svg class="diagonal" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+        <button class="circle playback" aria-label="Pause Inland Sea" hidden><svg aria-hidden="true"><use href="#pause"/></svg></button>
+        <button class="circle scenery" aria-label="View landscape" title="View landscape" hidden><svg aria-hidden="true"><use href="#expand"/></svg></button>
+      </div>
+    </section>
+
+    <section class="wrap" id="desktop" aria-labelledby="motion-heading">
+      <div class="lead">
+        <h2 id="motion-heading">A desktop that<br> <em>keeps up.</em></h2>
+        <p>Windows glide into place. Workspaces slide into view. Change your mind halfway through opening a menu and it slips right back.</p>
+      </div>
+      <div class="cinema">
+        <div class="player">
+          <video muted playsinline controls preload="none" poster="assets/films/snap.webp" aria-label="Window snapping" aria-describedby="snap-caption">
+            <source media="(max-width: 650px)" src="assets/films/snap-small.mp4" type="video/mp4">
+            <source src="assets/films/snap.mp4" type="video/mp4">
+          </video>
+          <div class="transport" hidden>
+            <button class="playback" aria-label="Play film"><svg aria-hidden="true"><use href="#play"/></svg></button>
+            <button class="rewind" aria-label="Replay this film" title="Replay this film"><svg aria-hidden="true"><use href="#replay"/></svg></button>
+            <div class="track" aria-hidden="true"></div>
+            <span class="duration"></span>
+            <button class="fullscreen" aria-label="Full screen" title="Full screen" hidden><svg aria-hidden="true"><use href="#expand"/></svg></button>
+          </div>
+          <div class="film-status" role="status" hidden></div>
+        </div>
+        <div class="chapters" role="group" aria-label="Desktop films">
+          <a href="assets/films/snap.mp4" aria-current="true">
+            <strong><span>Window </span>snapping</strong>
+            <span id="snap-caption">A photo on the left, your notes on the right. A drag to each edge puts them side by side.</span>
+          </a>
+          <a href="assets/films/spaces.mp4">
+            <strong>Workspaces</strong>
+            <span id="spaces-caption">Overview shows every workspace at a glance. Move your journal to another one and follow it there.</span>
+          </a>
+          <a href="assets/films/launcher.mp4">
+            <strong><span>App </span>launcher</strong>
+            <span id="launcher-caption">Your favorites are in the Dock. Open the launcher and type a few letters to find any other app.</span>
+          </a>
+          <a href="assets/films/corner.mp4">
+            <strong>Corner</strong>
+            <span id="corner-caption">The top of your screen stays clear. Turn on Focus and notifications wait quietly in the bottom right.</span>
+          </a>
+        </div>
+      </div>
+      <p class="credit">Recorded in Mineral Design Studio.</p>
+    </section>
+
+    <section id="wallpapers" aria-labelledby="walls-heading">
+      <div class="wrap observatory">
+        <div class="description">
+          <h2 id="walls-heading">Yours by <em>design.</em></h2>
+          <p>Animated wallpapers are built into Mineral. In Settings, you can let Inland Sea follow your day or change the glow around a black hole.</p>
+        </div>
+        <div class="horizon">
+          <img src="assets/event-horizon/still.webp" alt="A glowing disk of starlight bending around a black hole" loading="lazy" width="1600" height="900">
+          <canvas aria-hidden="true" hidden></canvas>
+        </div>
+        <div class="personalize">
+          <div class="wall-title">
+            <h3>Event Horizon</h3>
+            <button class="circle playback" aria-label="Pause Event Horizon" hidden><svg aria-hidden="true"><use href="#pause"/></svg></button>
+          </div>
+          <form id="settings" aria-label="Customize Event Horizon" hidden>
+            <div class="palette" role="group" aria-label="Color palette">
+              <button type="button" aria-label="Mono" title="Mono" aria-pressed="true" style="--cool:#383b45;--hot:#f2f2ff"></button>
+              <button type="button" aria-label="Ember" title="Ember" aria-pressed="false" style="--cool:#9e210a;--hot:#ff9e42"></button>
+              <button type="button" aria-label="Ion" title="Ion" aria-pressed="false" style="--cool:#14298c;--hot:#73c7ff"></button>
+              <button type="button" aria-label="Violet" title="Violet" aria-pressed="false" style="--cool:#4d148c;--hot:#f28cff"></button>
+              <button type="button" aria-label="Verdant" title="Verdant" aria-pressed="false" style="--cool:#0a4d4d;--hot:#99ffc7"></button>
+              <span>Mono</span>
+            </div>
+            <label for="tilt">Tilt <input id="tilt" type="range" min="1" max="40" step="0.5" value="9"><span>9°</span></label>
+            <div class="switch-row">
+              <label for="stars">Stars <input id="stars" type="checkbox" role="switch" checked></label>
+              <button type="reset"><svg aria-hidden="true"><use href="#replay"/></svg>Reset</button>
+            </div>
+          </form>
+          <p class="still-note">Still preview. Live controls need JavaScript and WebGL 2.</p>
+        </div>
+      </div>
+      <div id="collection" role="group" aria-label="Wallpaper gallery">
+        <div class="gallery-image"><img src="assets/wallpapers/night-train.webp" loading="lazy" alt="A train crossing a viaduct under a crescent moon"></div>
+        <canvas aria-hidden="true" hidden></canvas>
+        <div class="gallery-controls">
+          <div aria-live="polite" aria-atomic="true"><h3>Night Train</h3><p>Wallpaper <span></span></p></div>
+          <button class="circle playback" aria-label="Pause wallpaper" hidden><svg aria-hidden="true"><use href="#pause"/></svg></button>
+          <button class="circle previous" aria-label="Previous wallpaper" hidden><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button class="circle next" aria-label="Next wallpaper" hidden><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap faq" id="faq" aria-labelledby="faq-heading">
+      <div>
+        <h2 id="faq-heading">A few questions.</h2>
+        <p>Mineral is still in development. There’s no public download yet.</p>
+      </div>
+      <div>
+        <details>
+          <summary>What is Mineral OS?</summary>
+          <p>Mineral is a desktop environment for Linux. It’s the part of your computer you see and use every day, from the login screen and window controls to the Dock and the apps you open from it.</p>
+        </details>
+        <details>
+          <summary>What makes the motion feel smooth?</summary>
+          <p>Mineral uses your graphics processor (GPU) to draw the desktop and its built-in apps. Windows move without waiting for apps to redraw, and animations can reverse while they’re still playing.</p>
+        </details>
+        <details>
+          <summary>Can I use my favorite Linux apps?</summary>
+          <p>Yes. Mineral comes with everyday tools for managing files, editing text and viewing photos. You can install more apps from Flathub and your Linux distribution through the Store. Some older apps may behave differently.</p>
+        </details>
+        <details>
+          <summary>Can I use a still wallpaper?</summary>
+          <p>Yes. Choose a photo of your own or turn off animation in Settings. Inland Sea can still change from morning to evening to night. Reduce Motion also turns off wallpaper animation and reduces movement across the desktop.</p>
+        </details>
+        <details>
+          <summary>What am I seeing on this page?</summary>
+          <p>The <a href="#desktop">films</a> show the desktop design in Mineral Design Studio. Performance on your hardware may vary. The opening illustration reimagines Inland Sea for the web. The <a href="#wallpapers">Event Horizon</a> preview uses the same animation as the desktop when your browser supports it.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#home"><svg aria-hidden="true"><use href="#mark"/></svg>Mineral OS</a>
+    <a href="#home">Back to top <svg aria-hidden="true" class="up"><use href="#arrow"/></svg></a>
+  </footer>
+</body>
+</html>
