@@ -195,7 +195,7 @@ chapters.forEach((chapter, index) => {
     event.preventDefault();
     playing = true;
     selectFilm(index);
-    if (!visible) player.scrollIntoView({ block: 'center' });
+    player.scrollIntoView({ block: 'nearest' });
   };
 });
 fullscreen.hidden = !document.fullscreenEnabled && !video.webkitEnterFullscreen;

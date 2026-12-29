@@ -89,7 +89,7 @@ function instrument() {
   // Closer framing for films whose action is in one small area.
   const close = ['launcher', 'corner'].includes(film)
   const width = small ? (close ? 720 : 768) : close ? 960 : 1152, height = small ? width * .75 : width * .625
-  const scale = (small ? 1080 : 1440) / width
+  const scale = (small ? 1080 : 1920) / width
   const hash = { spaces: 'workspaces', files: 'destinations', corner: 'banners', startup: 'boot', link: 'app-drops', touch: 'keyboard', look: 'settings-appearance' }[film] ?? ''
   const browser = await chromium.launch({ channel: 'chrome', args: ['--force-color-profile=srgb', '--disable-lcd-text'] })
   const context = await browser.newContext({ offline: true, viewport: { width, height }, deviceScaleFactor: scale, locale: 'en-US', timezoneId: 'America/Chicago' })
@@ -122,7 +122,7 @@ function instrument() {
       '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int', '-colorspace', 'bt709', '-color_trc', 'bt709', '-color_primaries', 'bt709', '-pix_fmt', 'yuv420p', '-g', '120', '-movflags', '+faststart', `${out}/${name}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] })
     recording = true
   }
-  const mark = async (label, poster) => { const still = sharp(last ?? await shoot()), hole = (await still.stats()).channels[3]; assert.equal((await still.metadata()).width, small ? 1080 : 1440); if (hole && hole.min < 250) { console.error(name, frame, label, 'has a hole'); process.exitCode = 1 }; marks.push([frame, label]); writeFileSync(`${out}/${name}@${String(frame).padStart(4, '0')}-${label}.png`, last ?? await shoot()); if (poster) await still.removeAlpha().webp({ quality: 86 }).toFile(`${out}/${name}.webp`) }
+  const mark = async (label, poster) => { const still = sharp(last ?? await shoot()), hole = (await still.stats()).channels[3]; assert.equal((await still.metadata()).width, small ? 1080 : 1920); if (hole && hole.min < 250) { console.error(name, frame, label, 'has a hole'); process.exitCode = 1 }; marks.push([frame, label]); writeFileSync(`${out}/${name}@${String(frame).padStart(4, '0')}-${label}.png`, last ?? await shoot()); if (poster) await still.removeAlpha().webp({ quality: 86 }).toFile(`${out}/${name}.webp`) }
   const move = async (nx, ny) => { x = nx; y = ny; await page.mouse.move(x, y) }
   // Arc toward the target, slowing before it comes to rest.
   async function glide([tx, ty], n, bend = .06) {
