@@ -38,14 +38,23 @@ function instrument() {
   }
   new MutationObserver(list => { for (const m of list) { if (m.type === 'characterData') rename(m.target); for (const n of m.addedNodes) rename(n) } }).observe(document, { childList: true, subtree: true, characterData: true })
   window.rec = {
-    advance(ms) {
-      for (const a of document.getAnimations()) {
-        if (a.playState === 'finished' || a.playState === 'idle') continue
-        if (!seen.has(a)) { a.pause(); a.currentTime = 0; seen.set(a, 0) }
+    async advance(ms) {
+      const handled = [], begin = a => { a.pause(); a.currentTime = 0; seen.set(a, 0) }
+      // The browser stops listing an animation during its end delay.
+      for (const a of new Set([...document.getAnimations(), ...seen.keys()])) {
+        if (a.playState === 'finished' || a.playState === 'idle') { seen.delete(a); continue }
+        if (!seen.has(a)) begin(a)
         const t = seen.get(a) + ms
         seen.set(a, t)
-        if (t >= a.effect.getComputedTiming().endTime) { a.finish(); seen.delete(a) } else a.currentTime = t
+        if (t >= a.effect.getComputedTiming().endTime) {
+          if (a.onfinish) handled.push(new Promise(done => { a.addEventListener('finish', done); a.addEventListener('cancel', done) }))
+          a.finish(); seen.delete(a)
+        } else a.currentTime = t
       }
+      // A finish handler can start the next animation. Hold it on its first frame.
+      if (!handled.length) return
+      await Promise.all(handled)
+      for (const a of document.getAnimations()) if (!seen.has(a) && a.playState === 'running') begin(a)
     },
     // Keep the pointer above dialogs opened since the last frame.
     draw(x, y, show) {
@@ -94,7 +103,7 @@ function instrument() {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--force-color-profile=srgb', '--disable-lcd-text'] })
   const context = await browser.newContext({ offline: true, viewport: { width, height }, deviceScaleFactor: scale, locale: 'en-US', timezoneId: 'America/Chicago' })
   await context.addInitScript(instrument)
-  const page = await context.newPage(), cdp = await context.newCDPSession(page)
+  const page = await context.newPage()
   page.on('pageerror', e => { console.error(name, 'page error:', e.message); process.exitCode = 1 })
   await page.clock.install({ time: start })
   await page.clock.pauseAt(new Date(+start + 1000))
@@ -107,10 +116,12 @@ function instrument() {
 
   let x = -99, y = -99, frame = 0, recording = false, shown = true, encoder, last
   const marks = []
-  const shoot = async () => Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { x: 0, y: 0, width, height, scale } })).data, 'base64')
+  // Don't call Page.captureScreenshot with a scaled clip. It makes the page load
+  // pictures again, and some frames are taken before they arrive.
+  const shoot = () => page.screenshot({ scale: 'device', animations: 'allow', caret: 'initial' })
   async function tick() {
     await page.clock.runFor(TICK)
-    await page.evaluate(([ms, x, y, show]) => { rec.advance(ms); rec.draw(x, y, show) }, [TICK, x, y, shown])
+    await page.evaluate(async ([ms, x, y, show]) => { await rec.advance(ms); rec.draw(x, y, show) }, [TICK, x, y, shown])
     if (!recording) return
     last = await shoot()
     if (!encoder.stdin.write(last)) await once(encoder.stdin, 'drain')
