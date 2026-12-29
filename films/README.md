@@ -11,7 +11,7 @@ npm run record                  # every film listed in index.html
 npm run record -- switch files  # only these
 ```
 
-The films show the dark theme. To go back to light, change `theme` at the top of `films.cjs`; the Appearance film (`look`) switches themes itself, so swap its two `style` steps too.
+The films show the dark theme. To go back to light, change `theme` at the top of `films.cjs`; the Settings film switches themes itself, so swap its two `style` steps too.
 
 Each film is recorded large (1920 × 1200) and small (1080 × 810, for phones). If a take fails, nothing in `assets/films` changes. A take fails when the Studio renames or removes something its script uses, so update that step in `films.cjs`.
 

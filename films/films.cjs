@@ -99,7 +99,7 @@ function instrument() {
   const close = ['launcher', 'corner'].includes(film)
   const width = small ? (close ? 720 : 768) : close ? 960 : 1152, height = small ? width * .75 : width * .625
   const scale = (small ? 1080 : 1920) / width
-  const hash = { spaces: 'workspaces', files: 'destinations', corner: 'banners', startup: 'boot', link: 'app-drops', touch: 'keyboard', look: 'settings-appearance', settings: 'settings-trackpad' }[film] ?? ''
+  const hash = { spaces: 'workspaces', files: 'destinations', corner: 'banners', startup: 'boot', link: 'app-drops', touch: 'keyboard', settings: 'settings-trackpad' }[film] ?? ''
   const browser = await chromium.launch({ channel: 'chrome', args: ['--force-color-profile=srgb', '--disable-lcd-text'] })
   const context = await browser.newContext({ offline: true, viewport: { width, height }, deviceScaleFactor: scale, locale: 'en-US', timezoneId: 'America/Chicago' })
   await context.addInitScript(instrument)
@@ -267,11 +267,6 @@ function instrument() {
     assert.equal(await page.locator(text).evaluate(el => el.value.slice(el.selectionStart, el.selectionEnd)), 'Maya')
     for (const [i, k] of ['Shift', 'K', 'e', 'n', 'j', 'i'].entries()) { if (i === 2) await mark('typing', true); await tap(await at(key(k)), [12, 11, 9, 13, 10, 40][i]) }
     await mark('typed'); await tap(await at(key('Hide keyboard')), 60); await mark('hidden')
-  } else if (film === 'look') {
-    await move(...here(.93, .6)); await hold(30); record(); await hold(26)
-    for (const [i, [pref, choice, wait]] of [['style', 'light', 50], ['wallpaper', 'inland-sea', 90], ['style', 'dark', 50], ['wallpaper', 'night-train', 100]].entries()) {
-      await glide(await at(`[data-pref=${pref}] [data-choice=${choice}]`, .5, .45), i ? 34 : 44, i % 2 ? .08 : -.08); await press(); await ready(); await hold(wait); await mark(choice, i === 3)
-    }
   } else if (film === 'settings') {
     const section = id => `.settings-app [data-category=${id}]`, step = dir => page.locator('.swipe-guide small', { hasText: `Swipe ${dir} ` }).count()
     const until = async dir => { for (let i = 0; !await step(dir); i++) { assert.ok(i < 500, 'no swipe ' + dir); await tick() } }
@@ -289,7 +284,11 @@ function instrument() {
     const thumb = v => [b.x + 8 + (b.width - 16) * v, b.y + b.height / 2]
     await glide(thumb(await page.locator(slider).evaluate(el => (el.value - el.min) / (el.max - el.min))), 36, -.07); await hold(6); await page.mouse.down(); await hold(4)
     await glide(thumb(1), 60, 0); await hold(14); await mark('large')
-    await glide(thumb(.45), 40, 0); await hold(5); await page.mouse.up(); await hold(50); await mark('sized')
+    await glide(thumb(.45), 40, 0); await hold(5); await page.mouse.up(); await hold(30); await mark('sized')
+    await glide(await at(section('appearance'), .4), 42, .08); await press(); await ready(); await hold(30); await mark('appearance')
+    for (const [i, [pref, choice, wait]] of [['style', 'light', 50], ['wallpaper', 'inland-sea', 80], ['style', 'dark', 50], ['wallpaper', 'night-train', 100]].entries()) {
+      await glide(await at(`[data-pref=${pref}] [data-choice=${choice}]`, .5, .45), 34, i % 2 ? .08 : -.08); await press(); await ready(); await hold(wait); await mark(choice)
+    }
   } else if (film === 'corner') {
     const notify = async source => { await page.evaluate(source => { window.parent = window; window.postMessage({ type: 'mineral:notification', source }, '*') }, source); await new Promise(r => setTimeout(r, 60)) }
     await move(...here(.4, .72)); await hold(400)

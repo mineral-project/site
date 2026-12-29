@@ -243,7 +243,7 @@ video {
 @keyframes loading { from { opacity: 0; } }
 .film-caption { margin-top: 8px; min-height: 3em; color: var(--muted); font-size: clamp(16px, 1.2vw, 18px); text-wrap: pretty; }
 .chapters { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 24px; }
-@container (min-width: 920px) { .chapters { grid-template-columns: repeat(5, 1fr); column-gap: 16px; } }
+@container (min-width: 1140px) { .chapters { grid-template-columns: repeat(6, 1fr); } }
 .chapters strong { font-size: 17px; }
 .chapters a { display: block; padding-block: 12px; border-top: 1px solid var(--line); }
 .chapters a > span { display: block; color: var(--muted); }
