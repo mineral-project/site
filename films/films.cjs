@@ -99,7 +99,7 @@ function instrument() {
   const close = ['launcher', 'corner'].includes(film)
   const width = small ? (close ? 720 : 768) : close ? 960 : 1152, height = small ? width * .75 : width * .625
   const scale = (small ? 1080 : 1920) / width
-  const hash = { spaces: 'workspaces', files: 'destinations', corner: 'banners', startup: 'boot', link: 'app-drops', touch: 'keyboard', look: 'settings-appearance' }[film] ?? ''
+  const hash = { spaces: 'workspaces', files: 'destinations', corner: 'banners', startup: 'boot', link: 'app-drops', touch: 'keyboard', look: 'settings-appearance', settings: 'settings-trackpad' }[film] ?? ''
   const browser = await chromium.launch({ channel: 'chrome', args: ['--force-color-profile=srgb', '--disable-lcd-text'] })
   const context = await browser.newContext({ offline: true, viewport: { width, height }, deviceScaleFactor: scale, locale: 'en-US', timezoneId: 'America/Chicago' })
   await context.addInitScript(instrument)
@@ -272,6 +272,24 @@ function instrument() {
     for (const [i, [pref, choice, wait]] of [['style', 'light', 50], ['wallpaper', 'inland-sea', 90], ['style', 'dark', 50], ['wallpaper', 'night-train', 100]].entries()) {
       await glide(await at(`[data-pref=${pref}] [data-choice=${choice}]`, .5, .45), i ? 34 : 44, i % 2 ? .08 : -.08); await press(); await ready(); await hold(wait); await mark(choice, i === 3)
     }
+  } else if (film === 'settings') {
+    const section = id => `.settings-app [data-category=${id}]`, step = dir => page.locator('.swipe-guide small', { hasText: `Swipe ${dir} ` }).count()
+    const until = async dir => { for (let i = 0; !await step(dir); i++) { assert.ok(i < 500, 'no swipe ' + dir); await tick() } }
+    // Start in the pause before the swipe demo repeats.
+    await move(...here(.94, .7)); await until('down'); await hold(68)
+    record(); await until('up'); await hold(52); await mark('overview', true)
+    await until('left'); await hold(24); await mark('swiping'); await until('right'); await until('down'); await hold(44); await mark('returned')
+    await glide(await at(section('display'), .4), 44, -.08); await press(); await hold(26); await mark('display')
+    const one = await box('.monitor-screen:nth-child(1)'), two = await box('.monitor-screen:nth-child(2)')
+    await glide([two.x + two.width * .5, two.y + two.height * .7], 34, .08); await hold(7); await page.mouse.down(); await hold(5)
+    await glide([x - (two.x - one.x) - two.width * .08, y + 3], 56, -.07); await hold(12); await mark('carrying')
+    await page.mouse.up(); await hold(34); await mark('arranged')
+    await glide(await at(section('pointer'), .4), 38, .07); await press(); await hold(22); await mark('pointer')
+    const slider = '[data-pref=size] input', b = await box(slider)
+    const thumb = v => [b.x + 8 + (b.width - 16) * v, b.y + b.height / 2]
+    await glide(thumb(await page.locator(slider).evaluate(el => (el.value - el.min) / (el.max - el.min))), 36, -.07); await hold(6); await page.mouse.down(); await hold(4)
+    await glide(thumb(1), 60, 0); await hold(14); await mark('large')
+    await glide(thumb(.45), 40, 0); await hold(5); await page.mouse.up(); await hold(50); await mark('sized')
   } else if (film === 'corner') {
     const notify = async source => { await page.evaluate(source => { window.parent = window; window.postMessage({ type: 'mineral:notification', source }, '*') }, source); await new Promise(r => setTimeout(r, 60)) }
     await move(...here(.4, .72)); await hold(400)
