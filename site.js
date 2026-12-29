@@ -91,7 +91,7 @@ setInterval(() => {
   if (requested === times[0] && hero.dataset.scene !== localScene() && skyStatus.hidden) chooseTime(requested);
 }, 60000);
 
-// Play the four chapters once in order. Scrolling away suspends playback;
+// Play the chapters once in order. Scrolling away suspends playback;
 // only an explicit action can resume a film the visitor paused.
 const chapters = [...document.querySelectorAll('.chapters a')];
 const player = document.querySelector('.player');
@@ -101,8 +101,8 @@ const toggle = player.querySelector('.playback');
 const fullscreen = player.querySelector('.fullscreen');
 const compact = matchMedia('(max-width: 650px)');
 const caption = document.createElement('p');
-caption.className = 'mobile-caption';
-document.querySelector('.chapters').after(caption);
+caption.className = 'film-caption';
+player.after(caption);
 let current = 0;
 let visible = false;
 let playing = !reducedMotion.matches && !saveData;
@@ -125,6 +125,13 @@ function selectFilm(index) {
   const chapter = chapters[index];
   for (const link of chapters) link.removeAttribute('aria-current');
   chapter.setAttribute('aria-current', 'true');
+  // Narrow screens scroll the list. Keep the page itself still.
+  const list = chapter.parentElement;
+  list.scrollTo({
+    left: chapter.offsetLeft - (list.clientWidth - chapter.offsetWidth) / 2,
+    top: chapter.offsetTop - (list.clientHeight - chapter.offsetHeight) / 2,
+    behavior: reducedMotion.matches ? 'auto' : 'smooth',
+  });
   caption.textContent = chapter.lastElementChild.textContent;
   video.ariaLabel = chapter.firstElementChild.textContent;
   video.setAttribute('aria-describedby', chapter.lastElementChild.id);
