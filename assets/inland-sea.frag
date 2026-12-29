@@ -48,6 +48,23 @@ vec3 sky(vec2 p, vec2 size, bool tall, vec3 color) {
   return color;
 }
 
+// How far a point sits inside the line from a to b, in pixels.
+float inside(vec2 p, vec2 a, vec2 b) {
+  vec2 along = normalize(b - a);
+  return dot(p - a, vec2(-along.y, along.x));
+}
+
+// The painted boat's outline, measured from its waterline. Positive inside.
+float outline(vec2 d) {
+  float sails = max(inside(d, vec2(8.5, -69.), vec2(38., -12.)), 6. - d.x);
+  sails = min(min(sails, inside(d, vec2(-46., -13.), vec2(4.5, -88.))), -8. - d.y);
+  float mast = min(min(d.x - 3.5, 6. - d.x), min(d.y + 96., -8. - d.y));
+  float pennant = min(min(d.x - 5., 15. - d.x), min(d.y + 80., -76. - d.y));
+  float hull = min(inside(d, vec2(-35., 0.), vec2(-49., -10.)), inside(d, vec2(46., -9.5), vec2(33., 0.)));
+  hull = min(hull, min(d.y + 11., 1. - d.y));
+  return max(max(sails, mast), max(pennant, hull));
+}
+
 void main() {
   vec2 size = vec2(textureSize(painting, 0));
   bool tall = size.y > size.x;
@@ -63,19 +80,31 @@ void main() {
   float depth = (p.y - horizon) / (size.y - horizon);
   float bank = tall ? mix(.13, .43, depth) : mix(.16, .29, depth);
   float lake = smoothstep(bank, bank + .04, min(uv.x, 1. - uv.x)) * smoothstep(0., .04, depth);
-  vec2 d = p - (tall ? vec2(373., 1457.) : vec2(724., 775.));
+  vec2 boat = tall ? vec2(373., 1457.) : vec2(724., 775.);
+  float scale = tall ? 1.08 : 1.;
+  vec2 d = p - boat;
   float t = seconds;
   float swell = sin(p.y * .071 + 1.25 * t) + .48 * sin(p.y * .14 - 1.9 * t);
   float ripple = sin(p.x * .026 + p.y * .15 - 1.6 * t);
   vec2 current = vec2((1. + 5. * depth) * swell, depth * ripple * 1.3);
-  float boat = (1. - smoothstep(52., 78., abs(d.x))) * (1. - smoothstep(4., 28., d.y));
-  vec2 roll = vec2(d.y, -d.x) * .019 * sin(t * 1.22);
   vec2 bob = vec2(5. * sin(t * .35), 1.8 * sin(2. * t) + .8 * sin(3.7 * t));
-  current += bob * (1. - smoothstep(45., 90., abs(d.x))) * (1. - smoothstep(40., 110., d.y));
-  color = texture(painting, (p + lake * mix(current, bob + roll, boat)) / size).rgb;
+  // Only the reflection drifts with the boat.
+  current.x += bob.x * (1. - smoothstep(45., 90., abs(d.x))) * smoothstep(-6., 10., d.y) * (1. - smoothstep(40., 110., d.y));
+
+  // Paint out the original boat with the water on either side of it. Its
+  // shadow at the waterline stays with the reflection.
+  vec2 source = p + lake * current;
+  vec2 hole = (source - boat) / scale;
+  vec3 beside = texture(painting, (source + vec2(hole.x < 4.5 ? -64. : 64., 0.) * scale) / size).rgb;
+  float cover = smoothstep(-8., -3., outline(hole)) * (1. - smoothstep(-2., 1., hole.y));
+  color = mix(texture(painting, source / size).rgb, beside, cover);
   float offset = (p.x - (tall ? 614. : 1220.) - 18. * swell) / (40. + depth * 95.);
   float sparkle = .5 + .5 * sin(p.x * .06 + 2.35 * p.y + t * 2.9);
   color += lake * exp(-offset * offset) * sparkle * vec3(.18, .14, .09);
-  if (night) color += lake * (1. - boat) * rain(p) * vec3(.14, .16, .2);
+  if (night) color += lake * rain(p) * vec3(.14, .16, .2);
+
+  // The boat rocks as one piece on its own layer.
+  d += bob + vec2(d.y, -d.x) * .019 * sin(t * 1.22);
+  color = mix(color, texture(painting, (boat + d) / size).rgb, smoothstep(-1., .4, outline(d / scale)));
   pixel = vec4(color, 1.);
 }
