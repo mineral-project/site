@@ -91,7 +91,7 @@ setInterval(() => {
   if (requested === times[0] && hero.dataset.scene !== localScene() && skyStatus.hidden) chooseTime(requested);
 }, 60000);
 
-// Play the chapters once in order. Scrolling away suspends playback;
+// Play the chapters in order, then start over. Scrolling away suspends playback;
 // only an explicit action can resume a film the visitor paused.
 const chapters = [...document.querySelectorAll('.chapters a')];
 const player = document.querySelector('.player');
@@ -160,11 +160,11 @@ video.onplaying = () => {
 };
 video.onpause = () => buttonIcon(toggle, 'play', 'Play film');
 video.onended = () => {
-  if (!reducedMotion.matches && !saveData && current < chapters.length - 1) {
-    selectFilm(current + 1);
+  if (!reducedMotion.matches && !saveData) {
+    selectFilm((current + 1) % chapters.length);
   } else {
     playing = false;
-    buttonIcon(toggle, 'replay', reducedMotion.matches || saveData ? 'Replay film' : 'Replay films');
+    buttonIcon(toggle, 'replay', 'Replay film');
   }
 };
 video.onerror = () => {
@@ -178,7 +178,7 @@ video.onerror = () => {
 toggle.onclick = video.onclick = () => {
   if (video.ended || video.error) {
     playing = true;
-    selectFilm(video.ended && !reducedMotion.matches && !saveData ? 0 : current);
+    selectFilm(current);
   } else {
     playing = video.paused;
     syncPlayback();
