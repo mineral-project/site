@@ -87,10 +87,6 @@ async function animateWallpaper(section, name, setup) {
   canvas.addEventListener('webglcontextlost', () => {
     cancelAnimationFrame(frame);
     canvas.hidden = button.hidden = true;
-    if (section.querySelector('form')) {
-      section.querySelector('form').hidden = true;
-      section.querySelector('.still-note').hidden = false;
-    }
   });
 }
 
@@ -118,53 +114,6 @@ async function inlandSea(gl, refresh) {
   return time => {
     gl.uniform1f(seconds, time);
     return !!loaded;
-  };
-}
-
-// Blake Gardner's Event Horizon, GPL-3.0-only. The fragment shader is the
-// unmodified Mineral package; defaults and ranges come from wallpaper.toml.
-async function eventHorizon(gl, refresh) {
-  const uniform = useShader(gl, await shaderSource('assets/event-horizon/scene.frag'));
-  const form = document.querySelector('#settings');
-  const tilt = form.querySelector('#tilt');
-  const stars = form.querySelector('#stars');
-  const swatches = form.querySelectorAll('.palette button');
-  const phase = uniform('phase');
-  gl.canvas.width = Math.min(1024, Math.ceil(gl.canvas.parentElement.clientWidth * devicePixelRatio / 16) * 16);
-  gl.canvas.height = gl.canvas.width * 9 / 16;
-  gl.uniform2f(uniform('resolution'), gl.canvas.width, gl.canvas.height);
-  const defaults = { uRoll: -14, uDist: 26, uDiskOut: 15.22, uBright: 1, uBloom: .8, uDoppler: .55, uDetail: .8, uStars: 1 };
-  for (const [key, value] of Object.entries(defaults)) gl.uniform1f(uniform(key), value);
-
-  function palette(button) {
-    for (const swatch of swatches) swatch.ariaPressed = String(button === swatch);
-    form.querySelector('.palette span').textContent = button.ariaLabel;
-    for (const [property, key] of [['--cool', 'uCool'], ['--hot', 'uHot']]) {
-      const channels = button.style.getPropertyValue(property).slice(1).match(/../g);
-      gl.uniform3fv(uniform(key), channels.map(hex => parseInt(hex, 16) / 255));
-    }
-    refresh();
-  }
-  function update() {
-    tilt.nextElementSibling.textContent = `${tilt.value}°`;
-    tilt.ariaValueText = `${tilt.value} degrees`;
-    gl.uniform1f(uniform('uTilt'), tilt.valueAsNumber);
-    gl.uniform1f(uniform('uShowStars'), Number(stars.checked));
-    refresh();
-  }
-  for (const swatch of swatches) swatch.onclick = () => palette(swatch);
-  form.oninput = update;
-  form.onreset = () => requestAnimationFrame(() => {
-    palette(swatches[0]);
-    update();
-  });
-  palette(swatches[0]);
-  update();
-  form.hidden = false;
-  document.querySelector('.still-note').hidden = true;
-  return time => {
-    gl.uniform1f(phase, time * .4118 * 2 * Math.PI / 1291.8892666342886);
-    return true;
   };
 }
 
@@ -221,11 +170,6 @@ async function collection(gl, refresh) {
 
 if (document.documentElement.classList.contains('enhanced')) {
   animateWallpaper(hero, 'Inland Sea', inlandSea).catch(console.warn);
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    observer.disconnect();
-    animateWallpaper(entry.target, 'Event Horizon', eventHorizon).catch(console.warn);
-  }, { rootMargin: '500px' }).observe(document.querySelector('.observatory'));
   new IntersectionObserver(([entry], observer) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();

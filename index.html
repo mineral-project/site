@@ -45,7 +45,7 @@
         </button>
         <nav id="menu" aria-label="Main navigation">
           <a href="#desktop">Desktop</a>
-          <a href="#wallpapers">Wallpapers</a>
+          <a href="#collection">Wallpapers</a>
           <a href="#faq">FAQ</a>
         </nav>
         <div class="times" role="group" aria-label="Wallpaper time of day" hidden>
@@ -120,48 +120,14 @@
       <p class="credit">Recorded in Mineral Design Studio.</p>
     </section>
 
-    <section id="wallpapers" aria-labelledby="walls-heading">
-      <div class="wrap observatory">
-        <div class="description">
-          <h2 id="walls-heading">Yours by <em>design.</em></h2>
-          <p>Animated wallpapers are built into Mineral. In Settings, you can let Inland Sea follow your day or change the glow around a black hole.</p>
-        </div>
-        <div class="horizon">
-          <img src="assets/event-horizon/still.webp" alt="A glowing disk of starlight bending around a black hole" loading="lazy" width="1600" height="900">
-          <canvas aria-hidden="true" hidden></canvas>
-        </div>
-        <div class="personalize">
-          <div class="wall-title">
-            <h3>Event Horizon</h3>
-            <button class="circle playback" aria-label="Pause Event Horizon" hidden><svg aria-hidden="true"><use href="#pause"/></svg></button>
-          </div>
-          <form id="settings" aria-label="Customize Event Horizon" hidden>
-            <div class="palette" role="group" aria-label="Color palette">
-              <button type="button" aria-label="Mono" title="Mono" aria-pressed="true" style="--cool:#383b45;--hot:#f2f2ff"></button>
-              <button type="button" aria-label="Ember" title="Ember" aria-pressed="false" style="--cool:#9e210a;--hot:#ff9e42"></button>
-              <button type="button" aria-label="Ion" title="Ion" aria-pressed="false" style="--cool:#14298c;--hot:#73c7ff"></button>
-              <button type="button" aria-label="Violet" title="Violet" aria-pressed="false" style="--cool:#4d148c;--hot:#f28cff"></button>
-              <button type="button" aria-label="Verdant" title="Verdant" aria-pressed="false" style="--cool:#0a4d4d;--hot:#99ffc7"></button>
-              <span>Mono</span>
-            </div>
-            <label for="tilt">Tilt <input id="tilt" type="range" min="1" max="40" step="0.5" value="9"><span>9°</span></label>
-            <div class="switch-row">
-              <label for="stars">Stars <input id="stars" type="checkbox" role="switch" checked></label>
-              <button type="reset"><svg aria-hidden="true"><use href="#replay"/></svg>Reset</button>
-            </div>
-          </form>
-          <p class="still-note">Still preview. Live controls need JavaScript and WebGL 2.</p>
-        </div>
-      </div>
-      <div id="collection" role="group" aria-label="Wallpaper gallery">
-        <div class="gallery-image"><img src="assets/wallpapers/night-train.webp" loading="lazy" alt="A train crossing a viaduct under a crescent moon"></div>
-        <canvas aria-hidden="true" hidden></canvas>
-        <div class="gallery-controls">
-          <div aria-live="polite" aria-atomic="true"><h3>Night Train</h3><p>Wallpaper <span></span></p></div>
-          <button class="circle playback" aria-label="Pause wallpaper" hidden><svg aria-hidden="true"><use href="#pause"/></svg></button>
-          <button class="circle previous" aria-label="Previous wallpaper" hidden><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-          <button class="circle next" aria-label="Next wallpaper" hidden><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-        </div>
+    <section id="collection" aria-label="Wallpaper gallery">
+      <div class="gallery-image"><img src="assets/wallpapers/night-train.webp" loading="lazy" alt="A train crossing a viaduct under a crescent moon"></div>
+      <canvas aria-hidden="true" hidden></canvas>
+      <div class="gallery-controls">
+        <div aria-live="polite" aria-atomic="true"><h3>Night Train</h3><p>Wallpaper <span></span></p></div>
+        <button class="circle playback" aria-label="Pause wallpaper" hidden><svg aria-hidden="true"><use href="#pause"/></svg></button>
+        <button class="circle previous" aria-label="Previous wallpaper" hidden><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <button class="circle next" aria-label="Next wallpaper" hidden><svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
     </section>
 
@@ -189,7 +155,7 @@
         </details>
         <details>
           <summary>What am I seeing on this page?</summary>
-          <p>The <a href="#desktop">films</a> show the desktop design in Mineral Design Studio. Performance on your hardware may vary. The opening illustration reimagines Inland Sea for the web. The <a href="#wallpapers">Event Horizon</a> preview uses the same animation as the desktop when your browser supports it.</p>
+          <p>The <a href="#desktop">films</a> show the desktop design in Mineral Design Studio. Performance on your hardware may vary. The opening illustration reimagines Inland Sea for the web. The <a href="#collection">wallpaper gallery</a> uses the same animations as the desktop when your browser supports them.</p>
         </details>
       </div>
     </section>
